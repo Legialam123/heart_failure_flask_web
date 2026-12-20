@@ -338,7 +338,7 @@ function renderShapChart(canvasId, existingChart, resultObj, unitTagId, formulaS
 
   renderFormulaStrip(formulaStripId, resultObj);
 
-  const labels = factors.map((f) => `${f.label_vi} (${f.input_value})`);
+  const labels = factors.map((f) => `${f.label_vi}  =  ${f.input_value}`);
   const values = factors.map((f) => f.shap_display);
   const bgColors = values.map((v) => (v >= 0 ? "rgba(239, 68, 68, 0.85)" : "rgba(16, 185, 129, 0.85)"));
 
@@ -402,7 +402,8 @@ function renderShapChart(canvasId, existingChart, resultObj, unitTagId, formulaS
         y: {
           ticks: {
             color: "#1e293b",
-            font: { family: "Plus Jakarta Sans", size: 12.5, weight: "600" }
+            padding: 10,
+            font: { family: "Plus Jakarta Sans", size: 12, weight: "600" }
           },
           grid: { display: false }
         }
@@ -448,7 +449,7 @@ function renderFactorList(elId, items, unit, emptyTxt) {
     return `
       <li>
         <div class="factor-item-top">
-          <span class="factor-name">${f.label_vi} <span class="factor-val-sub">(${f.input_value})</span></span>
+          <span class="factor-name">${f.label_vi} <span class="factor-val-pill">${f.input_value}</span></span>
           <span class="factor-impact">${sign}${f.shap_display}${unit}</span>
         </div>
         <div class="mini-bar-track">
@@ -731,7 +732,7 @@ document.getElementById("predictForm").addEventListener("submit", async (e) => {
       const keys = data.ordered_keys || Object.keys(data.results);
       const avgProb = keys.reduce((s, k) => s + data.results[k].risk_probability_pct, 0) / Math.max(keys.length, 1);
       saveHistoryItem({
-        modelLabel: `⚡ 5 Mô hình (${data.consensus.high_risk_votes}/${data.consensus.total_models} cao)`,
+        modelLabel: `5 Mô hình (${data.consensus.high_risk_votes}/${data.consensus.total_models} cao)`,
         probText: `TB ${avgProb.toFixed(1)}%`,
         isHigh: data.consensus.label === 1,
         summary,

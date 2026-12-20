@@ -22,17 +22,17 @@ FEATURE_ORDER = [
 ]
 
 FEATURE_LABELS_VI = {
-    "Age": "Tuổi (năm)",
-    "Sex": "Giới tính",
-    "ChestPainType": "Loại đau ngực",
-    "RestingBP": "Huyết áp nghỉ (mmHg)",
-    "Cholesterol": "Cholesterol (mg/dL)",
-    "FastingBS": "Đường huyết đói > 120",
-    "RestingECG": "Điện tâm đồ lúc nghỉ",
-    "MaxHR": "Nhịp tim tối đa (bpm)",
-    "ExerciseAngina": "Đau thắt ngực gắng sức",
-    "Oldpeak": "Độ chênh ST (Oldpeak)",
-    "ST_Slope": "Độ dốc đoạn ST",
+    "Age": "Age",
+    "Sex": "Sex",
+    "ChestPainType": "ChestPainType",
+    "RestingBP": "RestingBP",
+    "Cholesterol": "Cholesterol",
+    "FastingBS": "FastingBS",
+    "RestingECG": "RestingECG",
+    "MaxHR": "MaxHR",
+    "ExerciseAngina": "ExerciseAngina",
+    "Oldpeak": "Oldpeak",
+    "ST_Slope": "ST_Slope",
 }
 
 GROUP_MAP = {

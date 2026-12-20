@@ -38,7 +38,41 @@
   </header>
 
   <main class="container main-grid">
-    <!-- CỘT TRÁI: BIỂU MẪU NHẬP LIỆU LÂM SÀNG -->
+    <!-- CỘT 1 (TRÁI): SIDEBAR CA KIỂM THỬ MẪU -->
+    <aside class="card tc-sidebar">
+      <div class="tc-sidebar-head">
+        <span class="section-micro-label">Ca kiểm thử mẫu</span>
+        <label class="auto-run-toggle" title="Tự động gửi phân tích ngay sau khi bấm chọn một Test Case">
+          <input type="checkbox" id="autoRunToggle" checked />
+          <span>Tự động chạy sau khi chọn</span>
+        </label>
+      </div>
+
+      <div class="tc-bar">
+        <button type="button" class="btn-tc" data-tc="TC01" title="TC01 — Nguy cơ cao">
+          <span class="tc-top"><span class="dot dot-high"></span><strong>TC01</strong></span>
+          <span class="tc-title">Nguy cơ cao</span>
+        </button>
+        <button type="button" class="btn-tc" data-tc="TC02" title="TC02 — Bình thường">
+          <span class="tc-top"><span class="dot dot-low"></span><strong>TC02</strong></span>
+          <span class="tc-title">Bình thường</span>
+        </button>
+        <button type="button" class="btn-tc" data-tc="TC03" title="TC03 — Ca biên">
+          <span class="tc-top"><span class="dot dot-mid"></span><strong>TC03</strong></span>
+          <span class="tc-title">Ca biên</span>
+        </button>
+        <button type="button" class="btn-tc" data-tc="TC04" title="TC04 — Chol = 0 (NaN)">
+          <span class="tc-top"><span class="dot dot-info"></span><strong>TC04</strong></span>
+          <span class="tc-title">Chol = 0 (NaN)</span>
+        </button>
+        <button type="button" class="btn-tc" data-tc="TC05" title="TC05 — Oldpeak âm">
+          <span class="tc-top"><span class="dot dot-teal"></span><strong>TC05</strong></span>
+          <span class="tc-title">Oldpeak âm</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CỘT 2 (GIỮA): BIỂU MẪU NHẬP LIỆU LÂM SÀNG -->
     <aside class="card form-card">
       <div class="card-header">
         <div class="card-title-group">
@@ -54,35 +88,25 @@
         </button>
       </div>
 
-      <!-- Thanh Test Cases -->
-      <div class="tc-section">
-        <div class="tc-header">
-          <span class="section-micro-label">Ca kiểm thử mẫu (Test Cases)</span>
-          <label class="auto-run-toggle" title="Tự động gửi phân tích ngay sau khi bấm chọn một Test Case">
-            <input type="checkbox" id="autoRunToggle" checked />
-            <span>Tự chạy khi chọn</span>
-          </label>
-        </div>
-        <div class="tc-bar">
-          <button type="button" class="btn-tc" data-tc="TC01" title="Hồ sơ #141 — Nguy cơ cao (~99,33% trên RF)">
-            <span class="dot dot-high"></span>TC01: Nguy cơ cao
-          </button>
-          <button type="button" class="btn-tc" data-tc="TC02" title="Hồ sơ #92 — Bình thường (~0,00% trên RF)">
-            <span class="dot dot-low"></span>TC02: Bình thường
-          </button>
-          <button type="button" class="btn-tc" data-tc="TC03" title="Ca biên — Ranh giới (~54% trên RF)">
-            <span class="dot dot-mid"></span>TC03: Ca biên
-          </button>
-          <button type="button" class="btn-tc" data-tc="TC04" title="Cholesterol = 0 — Kiểm thử tự động điền trung vị">
-            <span class="dot dot-info"></span>TC04: Chol = 0
-          </button>
-          <button type="button" class="btn-tc" data-tc="TC05" title="Oldpeak âm (-0.5) — Kiểm thử chấp nhận số âm hợp lệ">
-            <span class="dot dot-teal"></span>TC05: Oldpeak âm
-          </button>
-        </div>
-      </div>
-
       <form id="predictForm" novalidate>
+        <!-- CHỌN CHẾ ĐỘ & MÔ HÌNH -->
+        <div class="model-panel">
+          <div class="label-row">
+            <label for="model_key" class="section-micro-label">Chọn Mô hình</label>
+          </div>
+          <div class="select-wrap">
+            <select id="model_key" name="model_key" class="modern-select">
+              <option value="rf" selected>Random Forest (n=300) — #1 CV: 87,03%</option>
+              <option value="svc">SVC (C=1,0, nhân RBF) — #2 CV: 86,93%</option>
+              <option value="knn">KNN (k=11, Euclid) — #3 CV: 86,39%</option>
+              <option value="lr">Logistic Regression (C=0,1) — #4 CV: 86,28%</option>
+              <option value="dt">Decision Tree (depth=3) — #5 CV: 82,46%</option>
+              <option value="all">So sánh đồng thời cả 5 mô hình + XAI SHAP</option>
+            </select>
+            <svg class="select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+
         <!-- NHÓM 1: THÔNG TIN CƠ BẢN & TRIỆU CHỨNG -->
         <div class="form-section">
           <div class="form-section-title">
@@ -93,7 +117,7 @@
           <div class="field-grid">
             <div class="field" data-field="Age">
               <div class="label-row">
-                <label for="Age">Tuổi <span class="code-tag">Age</span></label>
+                <label for="Age">Age</label>
                 <span class="status-tag" id="badge-Age">18–120</span>
               </div>
               <div class="input-with-unit">
@@ -105,7 +129,7 @@
 
             <div class="field" data-field="Sex">
               <div class="label-row">
-                <label>Giới tính <span class="code-tag">Sex</span></label>
+                <label>Sex</label>
               </div>
               <div class="segmented" role="radiogroup" aria-label="Giới tính">
                 <input type="radio" id="Sex_M" name="Sex" value="M" checked />
@@ -117,7 +141,7 @@
 
             <div class="field field-full" data-field="ChestPainType">
               <div class="label-row">
-                <label>Loại đau ngực <span class="code-tag">ChestPainType</span></label>
+                <label>ChestPainType</label>
               </div>
               <div class="pill-grid pill-grid-2" role="radiogroup" aria-label="Loại đau ngực">
                 <input type="radio" id="CP_ASY" name="ChestPainType" value="ASY" checked />
@@ -146,7 +170,7 @@
           <div class="field-grid">
             <div class="field" data-field="RestingBP">
               <div class="label-row">
-                <label for="RestingBP">Huyết áp nghỉ</label>
+                <label for="RestingBP">RestingBP</label>
                 <span class="status-tag" id="badge-RestingBP">0/trống → NaN</span>
               </div>
               <div class="input-with-unit">
@@ -170,7 +194,7 @@
 
             <div class="field field-full" data-field="FastingBS">
               <div class="label-row">
-                <label>Đường huyết lúc đói &gt; 120 mg/dL <span class="code-tag">FastingBS</span></label>
+                <label>FastingBS</label>
               </div>
               <div class="segmented" role="radiogroup" aria-label="Đường huyết lúc đói">
                 <input type="radio" id="FBS_0" name="FastingBS" value="0" checked />
@@ -192,7 +216,7 @@
           <div class="field-grid">
             <div class="field field-full" data-field="RestingECG">
               <div class="label-row">
-                <label>Điện tâm đồ lúc nghỉ <span class="code-tag">RestingECG</span></label>
+                <label>RestingECG</label>
               </div>
               <div class="segmented segmented-3" role="radiogroup" aria-label="Điện tâm đồ lúc nghỉ">
                 <input type="radio" id="ECG_Normal" name="RestingECG" value="Normal" checked />
@@ -208,7 +232,7 @@
 
             <div class="field" data-field="MaxHR">
               <div class="label-row">
-                <label for="MaxHR">Nhịp tim tối đa</label>
+                <label for="MaxHR">MaxHR</label>
                 <span class="status-tag" id="badge-MaxHR">50–230</span>
               </div>
               <div class="input-with-unit">
@@ -220,7 +244,7 @@
 
             <div class="field" data-field="Oldpeak">
               <div class="label-row">
-                <label for="Oldpeak">Độ chênh ST</label>
+                <label for="Oldpeak">Oldpeak</label>
                 <span class="status-tag" id="badge-Oldpeak">-3.0 – 7.0</span>
               </div>
               <div class="input-with-unit">
@@ -232,7 +256,7 @@
 
             <div class="field" data-field="ExerciseAngina">
               <div class="label-row">
-                <label>Đau ngực gắng sức</label>
+                <label>ExerciseAngina</label>
               </div>
               <div class="segmented" role="radiogroup" aria-label="Đau thắt ngực gắng sức">
                 <input type="radio" id="EA_N" name="ExerciseAngina" value="N" checked />
@@ -244,7 +268,7 @@
 
             <div class="field" data-field="ST_Slope">
               <div class="label-row">
-                <label>Độ dốc ST <span class="code-tag">Slope</span></label>
+                <label>ST_Slope</label>
               </div>
               <div class="segmented segmented-3-compact" role="radiogroup" aria-label="Độ dốc đoạn ST">
                 <input type="radio" id="Slope_Up" name="ST_Slope" value="Up" checked />
@@ -255,24 +279,6 @@
                 <label for="Slope_Down">↘ Down</label>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- CHỌN CHẾ ĐỘ & MÔ HÌNH -->
-        <div class="model-panel">
-          <div class="label-row">
-            <label for="model_key" class="section-micro-label">Chế độ dự đoán &amp; Mô hình ML</label>
-          </div>
-          <div class="select-wrap">
-            <select id="model_key" name="model_key" class="modern-select">
-              <option value="rf" selected>Random Forest (n=300) — #1 CV: 87,03%</option>
-              <option value="svc">SVC (C=1,0, nhân RBF) — #2 CV: 86,93%</option>
-              <option value="knn">KNN (k=11, Euclid) — #3 CV: 86,39%</option>
-              <option value="lr">Logistic Regression (C=0,1) — #4 CV: 86,28%</option>
-              <option value="dt">Decision Tree (depth=3) — #5 CV: 82,46%</option>
-              <option value="all">So sánh đồng thời cả 5 mô hình + XAI SHAP</option>
-            </select>
-            <svg class="select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </div>
         </div>
 
@@ -478,11 +484,11 @@
         </div>
       </div>
 
-      <!-- LỊCH SỬ PHIÊN & PHÂN TÍCH WHAT-IF -->
+      <!-- LỊCH SỬ PHÂN TÍCH -->
       <div class="card history-card hidden" id="historyCard">
         <div class="history-header">
           <div>
-            <h3>Lịch sử phân tích phiên này (What-If)</h3>
+            <h3>Lịch sử phân tích</h3>
             <p class="card-desc">Nhấn vào một bản ghi để nạp lại 11 chỉ số và đối chiếu thay đổi xác suất</p>
           </div>
           <button type="button" class="btn-ghost" id="btnClearHistory">Xóa lịch sử</button>

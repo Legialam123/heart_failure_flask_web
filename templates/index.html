@@ -22,8 +22,8 @@
           </svg>
         </div>
         <div>
-          <h1>CardioXAI <span class="brand-divider">·</span> <span class="brand-sub">Sàng lọc Nguy cơ Suy tim</span></h1>
-          <p class="subtitle">Hệ thống hỗ trợ dự báo đa mô hình (5 ML Pipelines) tích hợp giải thích XAI SHAP trên 11 chỉ số lâm sàng</p>
+          <h1>HeartRisk ML <span class="brand-divider">·</span></h1>
+          <p class="subtitle">Hệ thống hỗ trợ chẩn đoán nguy cơ suy tim từ chỉ số lâm sàng</p>
         </div>
       </a>
 
@@ -32,7 +32,6 @@
           <span class="pulse-dot"></span>
           {{ models|length }}/5 Mô hình sẵn sàng
         </span>
-        <span class="meta-pill">Stratified 5-Fold CV · Anti-Leakage</span>
       </div>
     </div>
   </header>
@@ -49,25 +48,30 @@
       </div>
 
       <div class="tc-bar">
-        <button type="button" class="btn-tc" data-tc="TC01" title="TC01 — Nguy cơ cao">
+        <button type="button" class="btn-tc" data-tc="TC01" title="TC01 — Hồ sơ #141 (Nguy cơ cao)">
           <span class="tc-top"><span class="dot dot-high"></span><strong>TC01</strong></span>
           <span class="tc-title">Nguy cơ cao</span>
+          <span class="tc-sub">Hồ sơ #141</span>
         </button>
-        <button type="button" class="btn-tc" data-tc="TC02" title="TC02 — Bình thường">
+        <button type="button" class="btn-tc" data-tc="TC02" title="TC02 — Hồ sơ #92 (Không bệnh)">
           <span class="tc-top"><span class="dot dot-low"></span><strong>TC02</strong></span>
-          <span class="tc-title">Bình thường</span>
+          <span class="tc-title">Không bệnh</span>
+          <span class="tc-sub">Hồ sơ #92</span>
         </button>
-        <button type="button" class="btn-tc" data-tc="TC03" title="TC03 — Ca biên">
+        <button type="button" class="btn-tc" data-tc="TC03" title="TC03 — Hồ sơ #763 (Ca biên)">
           <span class="tc-top"><span class="dot dot-mid"></span><strong>TC03</strong></span>
           <span class="tc-title">Ca biên</span>
+          <span class="tc-sub">Hồ sơ #763</span>
         </button>
-        <button type="button" class="btn-tc" data-tc="TC04" title="TC04 — Chol = 0 (NaN)">
+        <button type="button" class="btn-tc" data-tc="TC04" title="TC04 — Ca giả lập (Chol = 0 → NaN)">
           <span class="tc-top"><span class="dot dot-info"></span><strong>TC04</strong></span>
           <span class="tc-title">Chol = 0 (NaN)</span>
+          <span class="tc-sub">Ca giả lập</span>
         </button>
-        <button type="button" class="btn-tc" data-tc="TC05" title="TC05 — Oldpeak âm">
+        <button type="button" class="btn-tc" data-tc="TC05" title="TC05 — Ca giả lập (Oldpeak = -0.5)">
           <span class="tc-top"><span class="dot dot-teal"></span><strong>TC05</strong></span>
           <span class="tc-title">Oldpeak âm</span>
+          <span class="tc-sub">Ca giả lập</span>
         </button>
       </div>
     </aside>
@@ -78,8 +82,8 @@
         <div class="card-title-group">
           <span class="step-badge">1</span>
           <div>
-            <h2>Hồ sơ 11 chỉ số lâm sàng</h2>
-            <p class="card-desc">Nhập 11 chỉ số hoặc chọn ca kiểm thử mẫu</p>
+            <h2>Hồ sơ</h2>
+            <p class="card-desc">Điền 11 chỉ số</p>
           </div>
         </div>
         <button type="button" class="btn-ghost" id="btnReset" title="Xóa toàn bộ giá trị đang nhập">
@@ -96,11 +100,11 @@
           </div>
           <div class="select-wrap">
             <select id="model_key" name="model_key" class="modern-select">
-              <option value="rf" selected>Random Forest (n=300) — #1 CV: 87,03%</option>
-              <option value="svc">SVC (C=1,0, nhân RBF) — #2 CV: 86,93%</option>
-              <option value="knn">KNN (k=11, Euclid) — #3 CV: 86,39%</option>
-              <option value="lr">Logistic Regression (C=0,1) — #4 CV: 86,28%</option>
-              <option value="dt">Decision Tree (depth=3) — #5 CV: 82,46%</option>
+              <option value="rf" selected>Random Forest (n=300) — #1 ACC: 87,03%</option>
+              <option value="svc">SVC (C=1,0) — #2 ACC: 86,93%</option>
+              <option value="knn">KNN (k=11) — #3 ACC: 86,39%</option>
+              <option value="lr">Logistic Regression (C=0,1) — #4 ACC: 86,28%</option>
+              <option value="dt">Decision Tree (depth=3) — #5 ACC: 82,46%</option>
               <option value="all">So sánh đồng thời cả 5 mô hình + XAI SHAP</option>
             </select>
             <svg class="select-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -117,19 +121,18 @@
           <div class="field-grid">
             <div class="field" data-field="Age">
               <div class="label-row">
-                <label for="Age">Age</label>
-                <span class="status-tag" id="badge-Age">18–120</span>
+                <label for="Age">Độ tuổi (Age)</label>
               </div>
               <div class="input-with-unit">
-                <input type="number" id="Age" name="Age" min="18" max="120" step="1" required placeholder="50" />
-                <span class="input-unit">tuổi</span>
+                <input type="number" id="Age" name="Age" min="18" max="100" step="1" required placeholder="18 – 100" />
+                <span class="input-unit">năm</span>
               </div>
               <span class="field-error" id="err-Age"></span>
             </div>
 
             <div class="field" data-field="Sex">
               <div class="label-row">
-                <label>Sex</label>
+                <label>Giới tính (Sex)</label>
               </div>
               <div class="segmented" role="radiogroup" aria-label="Giới tính">
                 <input type="radio" id="Sex_M" name="Sex" value="M" checked />
@@ -141,20 +144,20 @@
 
             <div class="field field-full" data-field="ChestPainType">
               <div class="label-row">
-                <label>ChestPainType</label>
+                <label>Loại đau ngực (ChestPainType)</label>
               </div>
               <div class="pill-grid pill-grid-2" role="radiogroup" aria-label="Loại đau ngực">
-                <input type="radio" id="CP_ASY" name="ChestPainType" value="ASY" checked />
-                <label for="CP_ASY"><strong>ASY</strong><span>Không triệu chứng</span></label>
+                <input type="radio" id="CP_TA" name="ChestPainType" value="TA" />
+                <label for="CP_TA"><strong>TA</strong><span>Đau thắt ngực điển hình</span></label>
 
                 <input type="radio" id="CP_ATA" name="ChestPainType" value="ATA" />
-                <label for="CP_ATA"><strong>ATA</strong><span>Không điển hình</span></label>
+                <label for="CP_ATA"><strong>ATA</strong><span>Đau thắt ngực không điển hình</span></label>
 
                 <input type="radio" id="CP_NAP" name="ChestPainType" value="NAP" />
-                <label for="CP_NAP"><strong>NAP</strong><span>Không do thắt ngực</span></label>
+                <label for="CP_NAP"><strong>NAP</strong><span>Không do đau thắt ngực</span></label>
 
-                <input type="radio" id="CP_TA" name="ChestPainType" value="TA" />
-                <label for="CP_TA"><strong>TA</strong><span>Điển hình</span></label>
+                <input type="radio" id="CP_ASY" name="ChestPainType" value="ASY" checked />
+                <label for="CP_ASY"><strong>ASY</strong><span>Không triệu chứng</span></label>
               </div>
             </div>
           </div>
@@ -170,11 +173,10 @@
           <div class="field-grid">
             <div class="field" data-field="RestingBP">
               <div class="label-row">
-                <label for="RestingBP">RestingBP</label>
-                <span class="status-tag" id="badge-RestingBP">0/trống → NaN</span>
+                <label for="RestingBP">Huyết áp lúc nghỉ (RestingBP)</label>
               </div>
               <div class="input-with-unit">
-                <input type="number" id="RestingBP" name="RestingBP" min="0" max="250" step="1" placeholder="140" />
+                <input type="number" id="RestingBP" name="RestingBP" min="0" max="240" step="1" placeholder="60 – 240" />
                 <span class="input-unit">mmHg</span>
               </div>
               <span class="field-error" id="err-RestingBP"></span>
@@ -183,10 +185,9 @@
             <div class="field" data-field="Cholesterol">
               <div class="label-row">
                 <label for="Cholesterol">Cholesterol</label>
-                <span class="status-tag" id="badge-Cholesterol">0/trống → NaN</span>
               </div>
               <div class="input-with-unit">
-                <input type="number" id="Cholesterol" name="Cholesterol" min="0" max="700" step="1" placeholder="240" />
+                <input type="number" id="Cholesterol" name="Cholesterol" min="0" max="650" step="1" placeholder="60 – 650" />
                 <span class="input-unit">mg/dL</span>
               </div>
               <span class="field-error" id="err-Cholesterol"></span>
@@ -194,13 +195,13 @@
 
             <div class="field field-full" data-field="FastingBS">
               <div class="label-row">
-                <label>FastingBS</label>
+                <label>Đường huyết lúc đói (FastingBS)</label>
               </div>
               <div class="segmented" role="radiogroup" aria-label="Đường huyết lúc đói">
                 <input type="radio" id="FBS_0" name="FastingBS" value="0" checked />
-                <label for="FBS_0">Không (≤ 120 mg/dL)</label>
+                <label for="FBS_0">0 — ≤ 120 mg/dL</label>
                 <input type="radio" id="FBS_1" name="FastingBS" value="1" />
-                <label for="FBS_1">Có (&gt; 120 mg/dL)</label>
+                <label for="FBS_1">1 — &gt; 120 mg/dL</label>
               </div>
             </div>
           </div>
@@ -216,7 +217,7 @@
           <div class="field-grid">
             <div class="field field-full" data-field="RestingECG">
               <div class="label-row">
-                <label>RestingECG</label>
+                <label>Điện tâm đồ lúc nghỉ (RestingECG)</label>
               </div>
               <div class="segmented segmented-3" role="radiogroup" aria-label="Điện tâm đồ lúc nghỉ">
                 <input type="radio" id="ECG_Normal" name="RestingECG" value="Normal" checked />
@@ -232,11 +233,10 @@
 
             <div class="field" data-field="MaxHR">
               <div class="label-row">
-                <label for="MaxHR">MaxHR</label>
-                <span class="status-tag" id="badge-MaxHR">50–230</span>
+                <label for="MaxHR">Nhịp tim tối đa (MaxHR)</label>
               </div>
               <div class="input-with-unit">
-                <input type="number" id="MaxHR" name="MaxHR" min="50" max="230" step="1" required placeholder="125" />
+                <input type="number" id="MaxHR" name="MaxHR" min="50" max="220" step="1" required placeholder="50 – 220" />
                 <span class="input-unit">bpm</span>
               </div>
               <span class="field-error" id="err-MaxHR"></span>
@@ -244,21 +244,20 @@
 
             <div class="field" data-field="Oldpeak">
               <div class="label-row">
-                <label for="Oldpeak">Oldpeak</label>
-                <span class="status-tag" id="badge-Oldpeak">-3.0 – 7.0</span>
+                <label for="Oldpeak">Độ chênh ST (Oldpeak)</label>
               </div>
               <div class="input-with-unit">
-                <input type="number" id="Oldpeak" name="Oldpeak" min="-3.0" max="7.0" step="0.1" required placeholder="2.5" />
+                <input type="number" id="Oldpeak" name="Oldpeak" min="-3.0" max="7.0" step="0.1" required placeholder="-3.0 – 7.0" />
                 <span class="input-unit">mm</span>
               </div>
               <span class="field-error" id="err-Oldpeak"></span>
             </div>
 
-            <div class="field" data-field="ExerciseAngina">
+            <div class="field field-full" data-field="ExerciseAngina">
               <div class="label-row">
-                <label>ExerciseAngina</label>
+                <label>Đau thắt ngực khi gắng sức (ExerciseAngina)</label>
               </div>
-              <div class="segmented" role="radiogroup" aria-label="Đau thắt ngực gắng sức">
+              <div class="segmented" role="radiogroup" aria-label="Đau thắt ngực khi gắng sức">
                 <input type="radio" id="EA_N" name="ExerciseAngina" value="N" checked />
                 <label for="EA_N">Không (N)</label>
                 <input type="radio" id="EA_Y" name="ExerciseAngina" value="Y" />
@@ -266,17 +265,17 @@
               </div>
             </div>
 
-            <div class="field" data-field="ST_Slope">
+            <div class="field field-full" data-field="ST_Slope">
               <div class="label-row">
-                <label>ST_Slope</label>
+                <label>Độ dốc đoạn ST (ST_Slope)</label>
               </div>
-              <div class="segmented segmented-3-compact" role="radiogroup" aria-label="Độ dốc đoạn ST">
+              <div class="segmented segmented-3" role="radiogroup" aria-label="Độ dốc đoạn ST">
                 <input type="radio" id="Slope_Up" name="ST_Slope" value="Up" checked />
-                <label for="Slope_Up">↗ Up</label>
+                <label for="Slope_Up">↗ Up <em>Dốc lên</em></label>
                 <input type="radio" id="Slope_Flat" name="ST_Slope" value="Flat" />
-                <label for="Slope_Flat">→ Flat</label>
+                <label for="Slope_Flat">→ Flat <em>Phẳng</em></label>
                 <input type="radio" id="Slope_Down" name="ST_Slope" value="Down" />
-                <label for="Slope_Down">↘ Down</label>
+                <label for="Slope_Down">↘ Down <em>Dốc xuống</em></label>
               </div>
             </div>
           </div>
@@ -392,10 +391,8 @@
             <div class="risk-details">
               <div class="risk-badge-row">
                 <span class="risk-pill-lg" id="riskLevelText">—</span>
-                <span class="delta-badge hidden" id="deltaBadge"></span>
               </div>
               <div class="risk-model-meta" id="modelMetaText">—</div>
-              <div class="cv-grid" id="cvStrip"></div>
             </div>
           </div>
 
@@ -460,7 +457,7 @@
                     <th>Dự đoán</th>
                     <th style="min-width: 175px;">Xác suất nguy cơ</th>
                     <th>Explainer</th>
-                    <th>Accuracy CV</th>
+                    <th>Accuracy</th>
                   </tr>
                 </thead>
                 <tbody id="compareTableBody"></tbody>
@@ -483,18 +480,6 @@
           </div>
         </div>
       </div>
-
-      <!-- LỊCH SỬ PHÂN TÍCH -->
-      <div class="card history-card hidden" id="historyCard">
-        <div class="history-header">
-          <div>
-            <h3>Lịch sử phân tích</h3>
-            <p class="card-desc">Nhấn vào một bản ghi để nạp lại 11 chỉ số và đối chiếu thay đổi xác suất</p>
-          </div>
-          <button type="button" class="btn-ghost" id="btnClearHistory">Xóa lịch sử</button>
-        </div>
-        <div class="history-list" id="historyList"></div>
-      </div>
     </section>
   </main>
 
@@ -503,8 +488,8 @@
       <div class="disclaimer">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
         <div>
-          <strong>Miễn trừ trách nhiệm y khoa (Medical Disclaimer):</strong>
-          Ứng dụng web này chỉ phục vụ mục đích nghiên cứu học thuật và minh họa mô hình học máy hỗ trợ sàng lọc nguy cơ suy tim. Kết quả dự đoán và giải thích SHAP không thay thế chẩn đoán, tư vấn hay phác đồ điều trị của bác sĩ chuyên khoa tim mạch.
+          <strong>Miễn trừ trách nhiệm y khoa:</strong>
+          Ứng dụng chỉ phục vụ mục đích nghiên cứu học thuật, không thay thế chẩn đoán hay phác đồ điều trị của bác sĩ chuyên khoa.
         </div>
       </div>
     </div>

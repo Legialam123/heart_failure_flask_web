@@ -21,17 +21,15 @@ const TEST_CASES = {
   }
 };
 
-const HISTORY_STORAGE_KEY = "cardioxai_history_v1";
 const RADIO_FIELDS = ["Sex", "ChestPainType", "FastingBS", "RestingECG", "ExerciseAngina", "ST_Slope"];
 const NUMERIC_FIELDS = ["Age", "RestingBP", "Cholesterol", "MaxHR", "Oldpeak"];
 
 let chartSingleInstance = null;
 let chartAllInstance = null;
 let latestAllResults = null;
-let lastSingleRun = null; // { model_key, prob }
 
 // ==========================================
-// 1. FORM HELPERS & REAL-TIME CLINICAL BADGES
+// 1. FORM HELPERS & CLIENT VALIDATION
 // ==========================================
 function setRadioValue(name, value) {
   const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
@@ -48,77 +46,6 @@ function fillForm(data) {
     }
   });
   clearAllFieldErrors();
-  updateAllClinicalBadges();
-}
-
-function setBadge(id, text, cls) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = text;
-  el.className = "status-tag" + (cls ? " " + cls : "");
-}
-
-function updateAllClinicalBadges() {
-  // Age
-  const ageVal = document.getElementById("Age").value.trim();
-  if (ageVal === "") {
-    setBadge("badge-Age", "18–120", "");
-  } else {
-    const a = Number(ageVal);
-    if (a < 18 || a > 120) setBadge("badge-Age", "Ngoài miền", "tag-danger");
-    else if (a >= 65) setBadge("badge-Age", "Cao tuổi", "tag-warn");
-    else if (a >= 45) setBadge("badge-Age", "Trung niên", "tag-info");
-    else setBadge("badge-Age", "Trẻ", "tag-ok");
-  }
-
-  // RestingBP
-  const rbpVal = document.getElementById("RestingBP").value.trim();
-  if (rbpVal === "" || Number(rbpVal) === 0) {
-    setBadge("badge-RestingBP", "Khuyết → ~130", "tag-info");
-  } else {
-    const bp = Number(rbpVal);
-    if (bp < 50 || bp > 250) setBadge("badge-RestingBP", "Ngoài miền", "tag-danger");
-    else if (bp >= 140) setBadge("badge-RestingBP", "Huyết áp cao", "tag-danger");
-    else if (bp >= 120) setBadge("badge-RestingBP", "Tiền THA", "tag-warn");
-    else setBadge("badge-RestingBP", "Bình thường", "tag-ok");
-  }
-
-  // Cholesterol
-  const cholVal = document.getElementById("Cholesterol").value.trim();
-  if (cholVal === "" || Number(cholVal) === 0) {
-    setBadge("badge-Cholesterol", "Khuyết → ~237", "tag-info");
-  } else {
-    const ch = Number(cholVal);
-    if (ch < 50 || ch > 700) setBadge("badge-Cholesterol", "Ngoài miền", "tag-danger");
-    else if (ch >= 240) setBadge("badge-Cholesterol", "Cao", "tag-danger");
-    else if (ch >= 200) setBadge("badge-Cholesterol", "Cận cao", "tag-warn");
-    else setBadge("badge-Cholesterol", "Tối ưu", "tag-ok");
-  }
-
-  // MaxHR
-  const hrVal = document.getElementById("MaxHR").value.trim();
-  if (hrVal === "") {
-    setBadge("badge-MaxHR", "50–230", "");
-  } else {
-    const hr = Number(hrVal);
-    if (hr < 50 || hr > 230) setBadge("badge-MaxHR", "Ngoài miền", "tag-danger");
-    else if (hr < 100) setBadge("badge-MaxHR", "Thấp", "tag-warn");
-    else if (hr <= 160) setBadge("badge-MaxHR", "Trung bình", "tag-ok");
-    else setBadge("badge-MaxHR", "Cao", "tag-info");
-  }
-
-  // Oldpeak
-  const opVal = document.getElementById("Oldpeak").value.trim();
-  if (opVal === "") {
-    setBadge("badge-Oldpeak", "-3.0 – 7.0", "");
-  } else {
-    const op = Number(opVal);
-    if (op < -3 || op > 7) setBadge("badge-Oldpeak", "Ngoài miền", "tag-danger");
-    else if (op < 0) setBadge("badge-Oldpeak", "Âm (hợp lệ)", "tag-info");
-    else if (op >= 2.0) setBadge("badge-Oldpeak", "Chênh cao", "tag-danger");
-    else if (op >= 1.0) setBadge("badge-Oldpeak", "Chênh nhẹ", "tag-warn");
-    else setBadge("badge-Oldpeak", "Bình thường", "tag-ok");
-  }
 }
 
 function setFieldError(fieldName, message) {
@@ -144,33 +71,33 @@ function validateFormClientSide() {
   };
 
   const ageStr = document.getElementById("Age").value.trim();
-  if (ageStr === "") markInvalid("Age", "Vui lòng nhập Tuổi.");
+  if (ageStr === "") markInvalid("Age", "Vui lòng nhập Độ tuổi (Age).");
   else {
     const v = Number(ageStr);
-    if (Number.isNaN(v) || v < 18 || v > 120) markInvalid("Age", "Tuổi phải từ 18 đến 120.");
+    if (Number.isNaN(v) || v < 18 || v > 100) markInvalid("Age", "Độ tuổi phải từ 18 đến 100.");
   }
 
   const rbpStr = document.getElementById("RestingBP").value.trim();
   if (rbpStr !== "") {
     const v = Number(rbpStr);
-    if (Number.isNaN(v) || (v !== 0 && (v < 50 || v > 250))) {
-      markInvalid("RestingBP", "Nhập 50–250 mmHg (hoặc 0/trống nếu khuyết).");
+    if (Number.isNaN(v) || (v !== 0 && (v < 60 || v > 240))) {
+      markInvalid("RestingBP", "Nhập 60–240 mmHg (hoặc 0/trống nếu khuyết).");
     }
   }
 
   const cholStr = document.getElementById("Cholesterol").value.trim();
   if (cholStr !== "") {
     const v = Number(cholStr);
-    if (Number.isNaN(v) || (v !== 0 && (v < 50 || v > 700))) {
-      markInvalid("Cholesterol", "Nhập 50–700 mg/dL (hoặc 0/trống nếu khuyết).");
+    if (Number.isNaN(v) || (v !== 0 && (v < 60 || v > 650))) {
+      markInvalid("Cholesterol", "Nhập 60–650 mg/dL (hoặc 0/trống nếu khuyết).");
     }
   }
 
   const hrStr = document.getElementById("MaxHR").value.trim();
-  if (hrStr === "") markInvalid("MaxHR", "Vui lòng nhập Nhịp tim tối đa.");
+  if (hrStr === "") markInvalid("MaxHR", "Vui lòng nhập Nhịp tim tối đa (MaxHR).");
   else {
     const v = Number(hrStr);
-    if (Number.isNaN(v) || v < 50 || v > 230) markInvalid("MaxHR", "Nhịp tim tối đa phải từ 50 đến 230.");
+    if (Number.isNaN(v) || v < 50 || v > 220) markInvalid("MaxHR", "Nhịp tim tối đa phải từ 50 đến 220.");
   }
 
   const opStr = document.getElementById("Oldpeak").value.trim();
@@ -217,7 +144,6 @@ document.getElementById("btnReset").addEventListener("click", () => {
   document.getElementById("predictForm").reset();
   clearActiveTestCases();
   clearAllFieldErrors();
-  updateAllClinicalBadges();
   document.getElementById("errorBox").classList.add("hidden");
   document.getElementById("warningBox").classList.add("hidden");
 });
@@ -228,7 +154,6 @@ NUMERIC_FIELDS.forEach((id) => {
     el.addEventListener("input", () => {
       clearActiveTestCases();
       setFieldError(id, "");
-      updateAllClinicalBadges();
     });
   }
 });
@@ -477,32 +402,7 @@ function renderSingleResult(res) {
     : res.risk_level;
   document.getElementById("modelMetaText").textContent = `${res.model_name} · ${res.explainer_label}`;
 
-  // Delta vs previous run on same model (What-If)
-  const deltaEl = document.getElementById("deltaBadge");
-  if (lastSingleRun && lastSingleRun.model_key === res.model_key) {
-    const diff = prob - lastSingleRun.prob;
-    if (Math.abs(diff) >= 0.01) {
-      const sign = diff > 0 ? "+" : "";
-      deltaEl.textContent = `${sign}${diff.toFixed(2)}% so với lần trước`;
-      deltaEl.className = "delta-badge " + (diff > 0 ? "delta-up" : "delta-down");
-    } else {
-      deltaEl.textContent = "Không đổi so với lần trước";
-      deltaEl.className = "delta-badge";
-    }
-  } else {
-    deltaEl.className = "delta-badge hidden";
-  }
-  lastSingleRun = { model_key: res.model_key, prob };
-
   updateRiskGauge(prob);
-
-  const cv = res.cv_metrics || {};
-  document.getElementById("cvStrip").innerHTML = `
-    <div class="cv-tile"><span class="cv-tile-label">Hạng CV</span><span class="cv-tile-val">#${cv.rank || "-"}</span></div>
-    <div class="cv-tile"><span class="cv-tile-label">Accuracy</span><span class="cv-tile-val">${cv.accuracy || "-"}</span></div>
-    <div class="cv-tile"><span class="cv-tile-label">Recall</span><span class="cv-tile-val">${cv.recall || "-"}</span></div>
-    <div class="cv-tile"><span class="cv-tile-label">ROC–AUC</span><span class="cv-tile-val">${cv.roc_auc || "-"}</span></div>
-  `;
 
   const unit = res.shap_unit === "probability" ? "%" : " log-odds";
   renderFactorList("topRiskList", res.top_risk_factors, unit, "Không có yếu tố đẩy tăng nguy cơ đáng kể.");
@@ -563,7 +463,7 @@ function renderAllResults(data) {
     const isHigh = r.predicted_label === 1;
     const pill = isHigh
       ? `<span class="pill-high">Nguy cơ cao</span>`
-      : `<span class="pill-low">Bình thường</span>`;
+      : `<span class="pill-low">Không bệnh</span>`;
     return `
       <tr data-key="${k}">
         <td><strong>${r.model_name}</strong></td>
@@ -591,7 +491,7 @@ function renderAllResults(data) {
   const tabsEl = document.getElementById("shapTabs");
   tabsEl.innerHTML = keys.map((k) => `
     <button type="button" class="shap-tab-btn" data-key="${k}">
-      ${data.results[k].short_name} (${data.results[k].risk_probability_pct.toFixed(1)}%)
+      ${data.results[k].short_name}
     </button>
   `).join("");
 
@@ -605,67 +505,7 @@ function renderAllResults(data) {
 }
 
 // ==========================================
-// 7. WHAT-IF SESSION HISTORY
-// ==========================================
-function loadHistory() {
-  try {
-    return JSON.parse(sessionStorage.getItem(HISTORY_STORAGE_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-function saveHistoryItem(item) {
-  const list = loadHistory();
-  list.unshift(item);
-  const trimmed = list.slice(0, 8);
-  sessionStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
-  renderHistory();
-}
-
-function renderHistory() {
-  const list = loadHistory();
-  const card = document.getElementById("historyCard");
-  const container = document.getElementById("historyList");
-  if (!list.length) {
-    card.classList.add("hidden");
-    return;
-  }
-
-  card.classList.remove("hidden");
-  container.innerHTML = list.map((item, idx) => `
-    <button type="button" class="history-item" data-idx="${idx}" title="Nhấn để nạp lại hồ sơ này vào biểu mẫu">
-      <div class="history-item-top">
-        <span class="history-model">${item.modelLabel}</span>
-        <span class="history-prob ${item.isHigh ? "high" : "low"}">${item.probText}</span>
-      </div>
-      <div class="history-meta">
-        ${item.summary} · ${item.time}
-      </div>
-    </button>
-  `).join("");
-
-  container.querySelectorAll(".history-item").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.idx);
-      const item = loadHistory()[idx];
-      if (!item) return;
-      clearActiveTestCases();
-      fillForm(item.payload);
-      setModelSelection(item.payload.model_key || "rf");
-      document.getElementById("predictForm").requestSubmit();
-    });
-  });
-}
-
-document.getElementById("btnClearHistory").addEventListener("click", () => {
-  sessionStorage.removeItem(HISTORY_STORAGE_KEY);
-  lastSingleRun = null;
-  renderHistory();
-});
-
-// ==========================================
-// 8. FORM SUBMIT HANDLER
+// 7. FORM SUBMIT HANDLER
 // ==========================================
 document.getElementById("predictForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -723,33 +563,10 @@ document.getElementById("predictForm").addEventListener("submit", async (e) => {
       warningBox.classList.remove("hidden");
     }
 
-    const timeStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    const summary = `${payload.Age}t · ${payload.Sex} · ${payload.ChestPainType} · Chol:${payload.Cholesterol || "NaN"} · ST:${payload.ST_Slope}`;
-
     if (data.mode === "all") {
       renderAllResults(data);
-
-      const keys = data.ordered_keys || Object.keys(data.results);
-      const avgProb = keys.reduce((s, k) => s + data.results[k].risk_probability_pct, 0) / Math.max(keys.length, 1);
-      saveHistoryItem({
-        modelLabel: `5 Mô hình (${data.consensus.high_risk_votes}/${data.consensus.total_models} cao)`,
-        probText: `TB ${avgProb.toFixed(1)}%`,
-        isHigh: data.consensus.label === 1,
-        summary,
-        time: timeStr,
-        payload
-      });
     } else {
       renderSingleResult(data.result);
-
-      saveHistoryItem({
-        modelLabel: data.result.short_name,
-        probText: `${data.result.risk_probability_pct.toFixed(2)}%`,
-        isHigh: data.result.predicted_label === 1,
-        summary,
-        time: timeStr,
-        payload
-      });
     }
   } catch (err) {
     loadingState.classList.add("hidden");
@@ -760,7 +577,3 @@ document.getElementById("predictForm").addEventListener("submit", async (e) => {
     btnSubmitText.textContent = "Phân tích & Giải thích SHAP";
   }
 });
-
-// Init on load
-updateAllClinicalBadges();
-renderHistory();

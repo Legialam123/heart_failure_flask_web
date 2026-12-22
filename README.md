@@ -22,19 +22,35 @@ heart_failure_flask_web/
         └── heart_cleaned_for_cv.csv  # Tập nền (918 mẫu) cho LinearExplainer & KernelExplainer
 ```
 
-## 2. Hướng dẫn cài đặt & chạy (Python 3.10.x)
-```bash
-pip install -r requirements.txt
-```
-> **Lưu ý:** Đảm bảo phiên bản `scikit-learn` khớp với phiên bản lúc bạn xuất 5 tệp `.joblib`.
+## 2. Hướng dẫn cài đặt & chạy (Không cần mở `venv` thủ công)
 
-Chép 5 tệp `.joblib` vào thư mục `models/` và tệp `heart_cleaned_for_cv.csv` vào `data/processed/`, sau đó chạy:
+### Cách 1: Chạy trực tiếp bằng `uv` (Khuyến nghị khi lập trình)
+`uv` tự động quản lý đúng phiên bản Python (`3.11`) và môi trường cô lập theo `pyproject.toml` + `uv.lock`, bạn không cần chạy `activate`:
 ```bash
-python app.py
+# Cài đặt / đồng bộ thư viện lần đầu (hoặc khi kéo code mới)
+uv sync
+
+# Chạy ứng dụng Flask
+uv run app.py
+```
+Truy cập giao diện tại: `http://127.0.0.1:5000`
+
+> **Thêm thư viện mới:** dùng `uv add <ten-thu-vien>` thay cho `pip install`.
+>
+> **Lưu ý khi chạy trong thư mục Google Drive (`G:\My Drive\...`):** Ổ ảo Google Drive có thể chặn tạo file `.exe` trong `.venv`. Hãy trỏ môi trường ảo ra ổ cục bộ trước khi chạy (hoặc chuyển mã nguồn ra ổ `C:\`):
+> ```powershell
+> $env:UV_PROJECT_ENVIRONMENT = "$env:LOCALAPPDATA\uv-venvs\heart_failure_flask_web"
+> uv run app.py
+> ```
+
+### Cách 2: Chạy bằng Docker Compose (Khuyến nghị khi bàn giao / deploy)
+Không cần cài Python trên máy, chỉ cần Docker Desktop:
+```bash
+docker compose up --build
 ```
 Truy cập giao diện tại: `http://127.0.0.1:5000`
 
 ## 3. Chạy kiểm thử tự động 8 Test Cases (TC01–TC08)
 ```bash
-python test_app.py
+uv run test_app.py
 ```

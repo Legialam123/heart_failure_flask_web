@@ -475,6 +475,15 @@ body {
   grid-column: 1 / -1;
 }
 
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.field-error:empty {
+  display: none;
+}
+
 .label-row {
   display: flex;
   justify-content: space-between;
@@ -1647,77 +1656,6 @@ body {
 }
 
 /* ===========================
-   WHAT-IF SESSION HISTORY
-   =========================== */
-.history-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.history-header h3 {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.history-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-  gap: 10px;
-}
-
-.history-item {
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  cursor: pointer;
-  text-align: left;
-  font-family: inherit;
-  transition: all 0.15s ease;
-}
-
-.history-item:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  transform: translateY(-1px);
-}
-
-.history-item-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 4px;
-}
-
-.history-model {
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.history-prob {
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
-  font-weight: 800;
-}
-
-.history-prob.high { color: var(--risk-high); }
-.history-prob.low { color: var(--risk-low); }
-
-.history-meta {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ===========================
    FOOTER & DISCLAIMER
    =========================== */
 .site-footer {
@@ -1726,19 +1664,20 @@ body {
 
 .disclaimer {
   display: flex;
-  align-items: flex-start;
-  gap: 11px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
   background: var(--risk-mid-bg);
   border: 1px solid var(--risk-mid-border);
   color: #78350f;
-  padding: 14px 18px;
+  padding: 13px 18px;
   border-radius: var(--radius-md);
   font-size: 0.88rem;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .disclaimer svg {
   flex-shrink: 0;
-  margin-top: 2px;
   color: var(--risk-mid);
 }

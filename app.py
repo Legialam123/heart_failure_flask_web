@@ -61,17 +61,17 @@ MODEL_CONFIGS = {
         "shap_unit": "probability",
         "is_default": True,
         "cv_metrics": {
-            "accuracy": "87,03 ± 2,64%",
-            "recall": "90,56 ± 1,68%",
-            "f1": "88,58 ± 2,16%",
-            "roc_auc": "92,16 ± 2,64%",
+            "accuracy": "87,03%",
+            "recall": "90,56%",
+            "f1": "88,58%",
+            "roc_auc": "92,16%",
             "rank": 1
         }
     },
     "svc": {
         "key": "svc",
-        "name": "SVC (C=1,0, nhân RBF)",
-        "short_name": "SVC (RBF)",
+        "name": "SVC (C=1,0)",
+        "short_name": "SVC",
         "filename": "best_svc.joblib",
         "meta_filename": "best_svc_meta.json",
         "explainer_type": "kernel",
@@ -79,17 +79,17 @@ MODEL_CONFIGS = {
         "shap_unit": "probability",
         "is_default": False,
         "cv_metrics": {
-            "accuracy": "86,93 ± 2,17%",
-            "recall": "90,96 ± 2,56%",
-            "f1": "88,53 ± 1,72%",
-            "roc_auc": "91,84 ± 2,09%",
+            "accuracy": "86,93%",
+            "recall": "90,96%",
+            "f1": "88,53%",
+            "roc_auc": "91,84%",
             "rank": 2
         }
     },
     "knn": {
         "key": "knn",
-        "name": "KNN (k=11, Euclid)",
-        "short_name": "KNN (k=11)",
+        "name": "KNN (k=11)",
+        "short_name": "KNN",
         "filename": "best_knn.joblib",
         "meta_filename": "best_knn_meta.json",
         "explainer_type": "kernel",
@@ -97,10 +97,10 @@ MODEL_CONFIGS = {
         "shap_unit": "probability",
         "is_default": False,
         "cv_metrics": {
-            "accuracy": "86,39 ± 2,40%",
-            "recall": "90,17 ± 2,75%",
-            "f1": "88,00 ± 2,08%",
-            "roc_auc": "90,54 ± 2,69%",
+            "accuracy": "86,39%",
+            "recall": "90,17%",
+            "f1": "88,00%",
+            "roc_auc": "90,54%",
             "rank": 3
         }
     },
@@ -115,10 +115,10 @@ MODEL_CONFIGS = {
         "shap_unit": "log_odds",
         "is_default": False,
         "cv_metrics": {
-            "accuracy": "86,28 ± 1,76%",
-            "recall": "89,97 ± 2,97%",
-            "f1": "87,89 ± 1,52%",
-            "roc_auc": "91,83 ± 2,31%",
+            "accuracy": "86,28%",
+            "recall": "89,97%",
+            "f1": "87,89%",
+            "roc_auc": "91,83%",
             "rank": 4
         }
     },
@@ -133,10 +133,10 @@ MODEL_CONFIGS = {
         "shap_unit": "probability",
         "is_default": False,
         "cv_metrics": {
-            "accuracy": "82,46 ± 2,64%",
-            "recall": "86,24 ± 5,79%",
-            "f1": "84,42 ± 2,67%",
-            "roc_auc": "87,76 ± 4,39%",
+            "accuracy": "82,46%",
+            "recall": "86,24%",
+            "f1": "84,42%",
+            "roc_auc": "87,76%",
             "rank": 5
         }
     },
@@ -264,14 +264,14 @@ def aggregate_shap_to_11(sv_vec_15, feat_names_15, raw_record, shap_unit):
     for raw_col, sub_cols in GROUP_MAP.items():
         val_raw = raw_record[raw_col]
         if pd.isna(val_raw):
-            med_txt = "237 mg/dL" if raw_col == "Cholesterol" else "130 mmHg"
-            val_display = f"Khuyết (điền trung vị {med_txt})"
+            med_txt = "237" if raw_col == "Cholesterol" else "130"
+            val_display = f"NaN (~{med_txt})"
         elif raw_col == "Sex":
-            val_display = "Nam" if int(val_raw) == 1 else "Nữ"
+            val_display = "M" if int(val_raw) == 1 else "F"
         elif raw_col == "ExerciseAngina":
-            val_display = "Có" if int(val_raw) == 1 else "Không"
+            val_display = "Y" if int(val_raw) == 1 else "N"
         elif raw_col == "FastingBS":
-            val_display = "> 120 mg/dL" if int(val_raw) == 1 else "≤ 120 mg/dL"
+            val_display = "1" if int(val_raw) == 1 else "0"
         elif isinstance(val_raw, float):
             val_display = round(val_raw, 2)
         else:
@@ -304,16 +304,16 @@ def validate_and_clean_input(payload: dict):
     # 1. Age
     age_raw = payload.get("Age")
     if age_raw is None or str(age_raw).strip() == "":
-        errors.append("Vui lòng nhập Tuổi (Age).")
+        errors.append("Vui lòng nhập Độ tuổi (Age).")
     else:
         try:
             age = int(float(age_raw))
-            if not (18 <= age <= 120):
-                errors.append("Tuổi (Age) phải nằm trong khoảng 18 – 120.")
+            if not (18 <= age <= 100):
+                errors.append("Độ tuổi (Age) phải nằm trong khoảng 18 – 100.")
             else:
                 record["Age"] = age
         except (ValueError, TypeError):
-            errors.append("Tuổi (Age) phải là số nguyên hợp lệ.")
+            errors.append("Độ tuổi (Age) phải là số nguyên hợp lệ.")
 
     # 2. Sex
     sex_raw = str(payload.get("Sex", "")).strip().upper()
@@ -342,8 +342,8 @@ def validate_and_clean_input(payload: dict):
             if rbp == 0:
                 record["RestingBP"] = np.nan
                 warnings_list.append("Huyết áp nghỉ (RestingBP) bằng 0 (phi sinh lý) — đã chuyển thành NaN để Pipeline điền trung vị (~130 mmHg).")
-            elif not (50 <= rbp <= 250):
-                errors.append("Huyết áp nghỉ (RestingBP) phải nằm trong khoảng 50 – 250 mmHg (hoặc 0/bỏ trống nếu khuyết).")
+            elif not (60 <= rbp <= 240):
+                errors.append("Huyết áp lúc nghỉ (RestingBP) phải nằm trong khoảng 60 – 240 mmHg (hoặc 0/bỏ trống nếu khuyết).")
             else:
                 record["RestingBP"] = rbp
         except (ValueError, TypeError):
@@ -360,8 +360,8 @@ def validate_and_clean_input(payload: dict):
             if chol == 0:
                 record["Cholesterol"] = np.nan
                 warnings_list.append("Cholesterol bằng 0 (phi sinh lý) — đã chuyển thành NaN để Pipeline điền trung vị (~237 mg/dL).")
-            elif not (50 <= chol <= 700):
-                errors.append("Cholesterol phải nằm trong khoảng 50 – 700 mg/dL (hoặc 0/bỏ trống nếu khuyết).")
+            elif not (60 <= chol <= 650):
+                errors.append("Nồng độ Cholesterol phải nằm trong khoảng 60 – 650 mg/dL (hoặc 0/bỏ trống nếu khuyết).")
             else:
                 record["Cholesterol"] = chol
         except (ValueError, TypeError):
@@ -389,8 +389,8 @@ def validate_and_clean_input(payload: dict):
     else:
         try:
             mhr = int(float(mhr_raw))
-            if not (50 <= mhr <= 230):
-                errors.append("Nhịp tim tối đa (MaxHR) phải nằm trong khoảng 50 – 230 bpm.")
+            if not (50 <= mhr <= 220):
+                errors.append("Nhịp tim tối đa (MaxHR) phải nằm trong khoảng 50 – 220 bpm.")
             else:
                 record["MaxHR"] = mhr
         except (ValueError, TypeError):
@@ -477,7 +477,7 @@ def run_single_model(model_key: str, df_one: pd.DataFrame, record: dict):
         "shap_unit": cfg["shap_unit"],
         "cv_metrics": cfg["cv_metrics"],
         "predicted_label": int(prob >= 0.5),
-        "risk_level": "Nguy cơ cao" if prob >= 0.5 else "Nguy cơ thấp / Bình thường",
+        "risk_level": "Nguy cơ cao" if prob >= 0.5 else "Nguy cơ thấp / Không bệnh",
         "risk_probability_pct": round(prob * 100.0, 2),
         "base_value": base_val_display,
         "additivity_sum": additivity_sum,
@@ -544,7 +544,7 @@ def predict():
         consensus_text = (
             f"{high_risk_votes}/{total_models} mô hình dự đoán Nguy cơ cao"
             if consensus_label == 1
-            else f"{total_models - high_risk_votes}/{total_models} mô hình dự đoán Bình thường"
+            else f"{total_models - high_risk_votes}/{total_models} mô hình dự đoán Không bệnh"
         )
 
         return jsonify({
